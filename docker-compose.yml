@@ -1,0 +1,73 @@
+services:
+  # database
+  mariadb:
+    image: mariadb:lts
+    container_name: mariadb-happy_dot-school-meals
+    environment:
+      MARIADB_ROOT_PASSWORD: pass1234
+      # MARIADB_USER: root
+    ports:
+      - "3310:3306"
+    volumes:
+      - mariadb-happy_dot-school-meals:/var/lib/mysql
+      - ./docker/mariadb-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+  # mysql:
+  #   image: mysql:8.0.39-debian
+  #   container_name: mysql-happy_dot-school-meals
+  #   environment:
+  #     MYSQL_ROOT_PASSWORD: pass1234
+  #     # MYSQL_USER: root
+  #   ports:
+  #     - "3310:3306"
+  #   volumes:
+  #     - mysql-data:/var/lib/mysql
+
+  # php
+  php:
+    build:
+      context: .
+      dockerfile: ./docker/php/Dockerfile
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    container_name: php-happy_dot-school-meals
+    environment:
+      WEB_DOCUMENT_ROOT: /var/www/html/
+      PHP_MEMORY_LIMIT: 1024M
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - mariadb
+
+  # nginx
+  nginx:
+    build:
+      context: .
+      dockerfile: ./docker/nginx/Dockerfile
+    container_name: nginx-happy_dot-school-meals
+    ports:
+      - "8080:80"
+    volumes:
+      - ./public:/var/www/html/public
+      - ./docker/nginx/conf.d/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+
+  # mailpit - mail testing service
+  # mailpit:
+  #   image: axllent/mailpit
+  #   container_name: mailpit-happy_dot-school-meals
+  #   restart: unless-stopped
+  #   volumes:
+  #     - ./data:/data
+  #   ports:
+  #     - 8025:8025
+  #     - 1025:1025
+  #   environment:
+  #     MP_MAX_MESSAGES: 5000
+  #     MP_DATABASE: /data/mailpit.db
+  #     MP_SMTP_AUTH_ACCEPT_ANY: 1
+  #     MP_SMTP_AUTH_ALLOW_INSECURE: 1
+
+volumes:
+  mariadb-happy_dot-school-meals:

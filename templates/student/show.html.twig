@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ student.firstName }}&nbsp;{{ student.lastName }}{% endblock %}
+
+{% block content %}
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="display-5">{{ student.firstName }}&nbsp;{{ student.lastName }}</h1>
+            <div class="d-flex">
+                <a href="{{ path('app_school_class', { 'id': student.schoolClass.id }) }}"
+                    class="btn btn-secondary btn mt-4 mb-3"
+                >
+                    {{ 'go_back'|trans }}
+                </a>
+            </div>
+        </div>
+    </div>
+{% endblock %}

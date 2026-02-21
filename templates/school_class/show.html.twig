@@ -1,0 +1,254 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ schoolClass.name }}{% endblock %}
+
+{% block content %}
+    <div id="school-class-template">
+        <div class="col-md-12">
+            <!-- Header section -->
+            <section class="row mb-3">
+                <div class="col-md-3 mb-3 mb-md-0">
+                    <h1 class="display-3">{{ schoolClass.name }}</h1>
+                </div>
+                <div class="col-md-9 d-flex align-items-center text-md-end justify-content-md-end">
+                    <div class="btn-group-responsive">
+                        <a href="{{ path('app_student_new', { 'classId': schoolClass.id }) }}"
+                            class="btn btn-primary me-2 mb-2"
+                            data-bs-toggle="tooltip"
+                            data-bs-title="{{ 'add_new_student'|trans }}"
+                        >
+                            <i class="bi bi-plus-circle me-1"></i>
+                            {% if schoolClass.category == 'student' %}
+                                {{ 'new_student'|trans }}
+                            {% else %}
+                                {{ 'add'|trans }}
+                            {% endif %}
+                        </a>
+                        <a href="{{ path('app_school_class_edit', { 'id': schoolClass.id }) }}" class="btn btn-info me-2 mb-2">
+                            <i class="bi bi-pencil-square me-1"></i>
+                            {{ 'edit'|trans }}
+                        </a>
+                        <a href="#"
+                            class="btn btn-danger me-2 mb-2"
+                            data-bs-toggle="modal"
+                            data-bs-target="#deleteSchoolClassModal"
+                        >
+                            <i class="bi bi-trash3 me-1"></i>
+                            {{ 'school_class_delete'|trans }}
+                        </a>
+                        <a href="{{ path('app_admin') }}" class="btn btn-secondary mb-2">
+                            {{ 'go_back'|trans }}
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <hr>
+
+            {% if students is not empty %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-striped table-bordered rounded overflow-hidden mt-1 mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col" style="width: 60%;">
+                                        {% if schoolClass.category == 'student' %}
+                                            {{ 'student'|trans }}
+                                        {% else %}
+                                            {{ 'employee'|trans }}
+                                        {% endif %}
+                                    </th>
+                                    <th class="text-center" scope="col" style="width: 15%;">{{ 'status'|trans }}</th>
+                                    <th class="text-center" scope="col" style="width: 25%;"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in studentsGroup1 %}
+                                    <tr class="{% if not student.active %}table-danger border-color-inherit{% endif %}">
+                                        <td>{{ student.firstName }} <strong>{{ student.lastName }}</strong></td>
+                                        <td class="align-middle">
+                                            {# {% if not student.active %}
+                                                <span class="badge bg-secondary">{{ 'deactivated'|trans }}</span>
+                                            {% endif %} #}
+                                            <form method="post" action="{{ path('app_student_toggle_active', { 'id': student.id }) }}">
+                                                <div class="d-flex justify-content-center align-items-center">
+                                                    <div class="form-check form-switch">
+                                                        <input class="form-check-input"
+                                                            type="checkbox"
+                                                            id="active_{{ student.id }}"
+                                                            name="active" {% if student.active %}checked{% endif %}
+                                                            onchange="this.form.submit()"
+                                                            data-bs-toggle="tooltip"
+                                                            data-bs-title="
+                                                                {% if student.active %}
+                                                                    {{ 'deactivate'|trans }}
+                                                                {% else %}
+                                                                    {{ 'activate'|trans }}
+                                                                {% endif %}
+                                                            "
+                                                        >
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </td>
+                                        <td class="align-middle">
+                                            <div class="d-flex justify-content-center align-items-center">
+                                                <a href="{{ path('app_student_edit', { 'id': student.id }) }}" class="btn btn-sm btn-info mb-2 mb-md-0 me-md-2 me-1">
+                                                    {{ 'edit'|trans }}
+                                                </a>
+                                                <a href="#"
+                                                    class="btn btn-sm btn-danger mb-2 mb-md-0"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteStudentModal"
+                                                    data-student-id="{{ student.id }}"
+                                                >
+                                                    {{ 'delete'|trans }}
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-striped table-bordered rounded overflow-hidden mt-1">
+                            <thead>
+                                <tr class="d-none d-md-table-row">
+                                    <th scope="col" style="width: 60%;">
+                                        {% if schoolClass.category == 'student' %}
+                                            {{ 'student'|trans }}
+                                        {% else %}
+                                            {{ 'employee'|trans }}
+                                        {% endif %}
+                                    </th>
+                                    <th class="text-center" scope="col" style="width: 15%;">{{ 'status'|trans }}</th>
+                                    <th class="text-center" scope="col" style="width: 25%;"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in studentsGroup2 %}
+                                    <tr class="{% if not student.active %}table-danger border-color-inherit{% endif %}">
+                                        <td>{{ student.firstName }} <strong>{{ student.lastName }}</strong></td>
+                                        <td class="align-middle">
+                                            {# {% if not student.active %}
+                                                <span class="badge bg-secondary">{{ 'deactivated'|trans }}</span>
+                                            {% endif %} #}
+                                            <form method="post" action="{{ path('app_student_toggle_active', { 'id': student.id }) }}">
+                                                <div class="d-flex justify-content-center align-items-center">
+                                                    <div class="form-check form-switch">
+                                                        <input class="form-check-input"
+                                                            type="checkbox"
+                                                            id="active_{{ student.id }}"
+                                                            name="active" {% if student.active %}checked{% endif %}
+                                                            onchange="this.form.submit()"
+                                                            data-bs-toggle="tooltip"
+                                                            data-bs-title="
+                                                                {% if student.active %}
+                                                                    {{ 'deactivate'|trans }}
+                                                                {% else %}
+                                                                    {{ 'activate'|trans }}
+                                                                {% endif %}
+                                                            "
+                                                        >
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </td>
+                                        <td class="align-middle">
+                                            <div class="d-flex justify-content-center align-items-center">
+                                                <a href="{{ path('app_student_edit', { 'id': student.id }) }}" class="btn btn-sm btn-info mb-2 mb-md-0 me-md-2 me-1">
+                                                    {{ 'edit'|trans }}
+                                                </a>
+                                                <a href="#"
+                                                    class="btn btn-sm btn-danger mb-2 mb-md-0"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteStudentModal"
+                                                    data-student-id="{{ student.id }}"
+                                                >
+                                                    {{ 'delete'|trans }}
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% else %}
+                <div class="card">
+                    <div class="card-body">
+                        <div class="text-center">
+                            {% if schoolClass.category == 'student' %}
+                                {{ 'no_students_to_display'|trans }}
+                            {% else %}
+                                {{ 'no_results_found'|trans }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# Delete School Class Modal #}
+    <div class="modal fade" id="deleteSchoolClassModal" tabindex="-1" aria-labelledby="deleteSchoolClassModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteSchoolClassModalLabel">{{ 'confirm_delete'|trans }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">{{ 'are_you_sure_delete_school_class'|trans }}</div>
+                    {# <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        {{ 'school_class_delete_warning'|trans }}
+                    </div> #}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'cancel'|trans }}</button>
+                    <a href="{{ path('app_school_class_delete', { 'id': schoolClass.id }) }}" class="btn btn-danger">
+                        {{ 'delete'|trans }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Delete Student Modal #}
+    <div class="modal fade" id="deleteStudentModal" tabindex="-1" aria-labelledby="deleteStudentModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteStudentModalLabel">{{ 'confirm_delete'|trans }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        {% if schoolClass.category == 'student' %}
+                            {{ 'are_you_sure_delete_student'|trans }}
+                        {% else %}
+                            {{ 'are_you_sure_delete_employee'|trans }}
+                        {% endif %}
+                    </div>
+                    {# <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        {% if schoolClass.category == 'student' %}
+                            {{ 'student_delete_warning'|trans }}
+                        {% else %}
+                            {{ 'employee_delete_warning'|trans }}
+                        {% endif %}
+                    </div> #}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'cancel'|trans }}</button>
+                    <a href="#" id="confirmDeleteStudentButton" class="btn btn-danger" data-url="{{ path('app_student_delete', { 'id': 'STUDENT_ID' }) }}">
+                        {{ 'delete'|trans }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

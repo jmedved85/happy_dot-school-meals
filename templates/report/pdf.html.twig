@@ -1,0 +1,222 @@
+{% import '_macros.html.twig' as macros %}
+
+<!DOCTYPE html>
+<html lang="hr">
+    <head>
+        <meta charset="UTF-8">
+        <title>{{ 'report'|trans }}</title>
+        <style>
+            body {
+                font-family: 'DejaVu Sans', sans-serif;
+            }
+            .table-header {
+                font-weight: 400;
+                color: #fff;
+                background-color: #212529;
+                padding: 0.5rem;
+                border-radius: 0.25rem;
+                text-align: center;
+            }
+            .table-container {
+                margin: 0 20%;
+            }
+            .table-container-monthly {
+                display: inline-block;
+                width: 100%;
+            }
+            .table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 1rem;
+            }
+            .table th, .table td {
+                border: 1px solid #dee2e6;
+                padding: 0.3rem;
+                font-size: 12px;
+                font-weight: 700;
+                text-align: center;
+            }
+            .table-secondary {
+                background-color: #f8f9fa;
+            }
+            .table-warning {
+                background-color: #fff3cd;
+            }
+            .text-center {
+                text-align: center;
+            }
+            .mb-1 {
+                margin-bottom: 0.25rem;
+            }
+        </style>
+    </head>
+    <body>
+        {% if filters.month is not empty %}
+            <h3 class="text-center mb-1">{{ 'attendance_report_pdf_lunch'|trans }}</h3>
+        {% else %}
+            <h3 class="text-center mb-1">{{ 'attendance_report_pdf_snack_and_lunch'|trans }}</h3>
+        {% endif %}
+
+        <hr>
+
+        <div class="text-center">
+            {% if date is not empty %}
+                <div>- {{ date|date('d. m. Y.') }} -</div>
+            {% endif %}
+            {% if month is not empty %}
+                <div>- {{ month }} -</div>
+            {% endif %}
+        </div>
+
+        {% if filters.month is not empty %}
+            <div class="table-container-monthly">
+                <h4 class="table-header mb-1">{{ 'monthly_lunch_report'|trans }}</h6>
+                <table class="table rounded mt-1">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th style="text-align: left; font-weight: 400;">{{ 'student'|trans }}</th>
+                            <th style="font-weight: 400;">{{ 'school_class'|trans }}</th>
+                            <th style="font-weight: 400;">{{ 'total'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if monthlyLunchAttendances|length > 0 %}
+                            {% for attendance in monthlyLunchAttendances %}
+                                <tr>
+                                    <td style="text-align: left;">
+                                        {{ attendance.firstName }} {{ attendance.lastName }}
+                                    </td>
+                                    <td>{{ attendance.schoolClassName }}</td>
+                                    <td>{{ attendance.attendanceCount }}</td>
+                                </tr>
+                            {% endfor %}
+                            <tr>
+                                <td colspan="3" class="table-warning">
+                                    <span style="font-weight: 400;">{{ 'total_attendance'|trans }}:</span>
+                                    <span style="text-decoration: underline;">{{ totalMonthlyAttendance }}</span>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="3" style="text-align:center;">{{ 'no_results_found'|trans }}</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="table-container">
+                <h4 class="table-header mb-1">{{ 'snack'|trans }}</h6>
+
+                <table class="table rounded mt-1">
+                    <tbody>
+                        {% set currentDate = null %}
+
+                        {% if snackAttendances|length > 0 %}
+                            <tr class="table-secondary">
+                                <th style="font-weight: 400;">{{ 'school_class'|trans }}</th>
+                                <th style="font-weight: 400;">{{ 'number_of_students'|trans }}</th>
+                            </tr>
+
+                            {% for attendance in snackAttendances %}
+                                {% if currentDate is not same as(attendance.dateTime|date('d.m.Y.')) %}
+                                    {% if currentDate is not null %}
+                                        <tr>
+                                            <td colspan="2" class="table-warning" >
+                                                <span style="font-weight: 400;">{{ 'total_attendance'|trans }}:</span>
+                                                <span style="text-decoration: underline;">
+                                                    {{ macros.getStudentCount(currentDate|date('Y-m-d'), snackCountByDate) }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+
+                                    {% set currentDate = attendance.dateTime|date('d.m.Y.') %}
+                                {% endif %}
+
+                                <tr>
+                                    <td>{{ attendance.schoolClass.name }}</td>
+                                    <td>{{ attendance.studentNumber }}</td>
+                                </tr>
+                            {% endfor %}
+
+                            {% if currentDate is not null %}
+                                <tr> 
+                                    <td colspan="2" class="table-warning">
+                                        <span style="font-weight: 400;">{{ 'total_attendance'|trans }}:</span>
+                                        <span style="text-decoration: underline;">
+                                            {{ macros.getStudentCount(currentDate|date('Y-m-d'), snackCountByDate) }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        {% else %}
+                            <tr>
+                                <td colspan="2" style="text-align:center;">{{ 'no_results_found'|trans }}</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-container">
+                <h4 class="table-header mb-1">{{ 'lunch'|trans }}</h6>
+
+                <table class="table rounded mt-1">
+                    <tbody>
+                        {% set currentDate = null %}
+
+                        {% if lunchAttendances|length > 0 %}
+                            <tr class="table-secondary">
+                                <th style="text-align: left; font-weight: 400;">
+                                    {{ 'first_name_and_last_name'|trans }}
+                                </th>
+                                <th style="font-weight: 400;">{{ 'school_class'|trans }}</th>
+                            </tr>
+                            {% for attendance in lunchAttendances %}
+                                {% if currentDate is not same as(attendance.dateTime|date('d.m.Y.')) %}
+                                    {% if currentDate is not null %}
+                                        <tr>
+                                            <td colspan="2" class="table-warning" >
+                                                <span style="font-weight: 400;">{{ 'total_attendance'|trans }}:</span>
+                                                <span style="text-decoration: underline;">
+                                                    {{ macros.getStudentCount(currentDate|date('Y-m-d'), lunchCountByDate) }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+
+                                    {% set currentDate = attendance.dateTime|date('d.m.Y.') %}
+                                {% endif %}
+
+                                <tr>
+                                    <td style="text-align: left;">
+                                        {{ attendance.student.firstName }} {{ attendance.student.lastName }}
+                                    </td>
+                                    <td>{{ attendance.student.schoolClass.name }}</td>
+                                </tr>
+                            {% endfor %}
+
+                            {% if currentDate is not null %}
+                                <tr>
+                                    <td colspan="2" class="table-warning">
+                                        <span style="font-weight: 400;">
+                                            {{ 'total_attendance_and_teachers'|trans }}:
+                                        </span>
+                                        <span style="text-decoration: underline;">
+                                            {{ macros.getStudentCount(currentDate|date('Y-m-d'), lunchCountByDate) }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        {% else %}
+                            <tr>
+                                <td colspan="2" style="text-align:center;">{{ 'no_results_found'|trans }}</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </body>
+</html>

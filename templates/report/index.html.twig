@@ -1,0 +1,269 @@
+{% extends 'base.html.twig' %}
+
+{% import '_macros.html.twig' as macros %}
+
+{% block title %}{{ 'report'|trans }}{% endblock %}
+
+{% block content %}
+<div class="col-md-12">
+    <div class="d-flex justify-content-between align-items-center mx-3">
+        <h1 class="display-6">{{ 'attendance_report'|trans }}</h1>
+        <img src="{{ asset('images/logo.svg') }}" alt="logo" class="img-fluid logo-s">
+    </div>
+
+    <hr>
+
+    {# Filters & PDF Buttons #}
+    <div class="row">
+        {# Daily Report #}
+        <div class="col-md-6 mb-4">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5>{{ 'daily_snack_lunch_report'|trans }}</h5>
+                    <form id="daily-report-form" method="get" action="{{ path('app_report') }}">
+                        <div class="row">
+                            <div class="col-12 mb-2">
+                                <input type="text"
+                                    id="date"
+                                    name="date"
+                                    value="{{ filters.date ? filters.date|date('d. m. Y.') : '' }}"
+                                    class="form-control"
+                                    placeholder="{{ 'select_date'|trans }}"
+                                >
+                            </div>
+                            <div class="col-12 d-flex flex-column flex-lg-row">
+                                <button type="submit" id="filter-daily" class="btn btn-primary mb-2 me-lg-2">
+                                    <i class="bi bi-filter-circle"></i>
+                                    {{ 'filter'|trans }}
+                                </button>
+                                <a href="{{ path('app_report') }}" id="reset-daily" class="btn btn-danger mb-2 me-lg-2 text-nowrap">
+                                    <i class="bi bi-x-circle"></i>
+                                    {{ 'reset'|trans }}
+                                </a>
+                                <button type="button"
+                                    id="pdf-daily"
+                                    class="btn btn-success mb-2 me-lg-2 text-nowrap"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-title="{{ 'pdf_download'|trans }}"
+                                    data-action="{{ path('report_pdf') }}"
+                                    {% if filters.month %}disabled{% endif %}
+                                >
+                                    <i class="bi bi-filetype-pdf"></i>
+                                    {{ 'pdf_download'|trans }}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {# Monthly Report #}
+        <div class="col-md-6 mb-4">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5>{{ 'monthly_lunch_report'|trans }}</h5>
+                    <form id="monthly-report-form" method="get" action="{{ path('app_report') }}">
+                        <div class="row">
+                            <div class="col-12 mb-2">
+                                <select id="month" name="month" class="form-control">
+                                    <option value="">{{ 'select_month'|trans }}</option>
+                                    {% for month in getLast12Months() %}
+                                        <option value="{{ month.value }}" {% if filters.month == month.value %}selected{% endif %}>
+                                            {{ month.label }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-12 d-flex flex-column flex-lg-row">
+                                <button type="submit" id="filter-monthly" class="btn btn-primary mb-2 me-lg-2">
+                                    <i class="bi bi-filter-circle"></i>
+                                    {{ 'filter'|trans }}
+                                </button>
+                                <a href="{{ path('app_report') }}" id="reset-monthly" class="btn btn-danger mb-2 me-lg-2 text-nowrap">
+                                    <i class="bi bi-x-circle"></i>
+                                    {{ 'reset'|trans }}
+                                </a>
+                                <button type="button"
+                                    id="pdf-monthly"
+                                    class="btn btn-success mb-2 me-lg-2 text-nowrap"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-title="{{ 'pdf_download'|trans }}"
+                                    data-action="{{ path('report_pdf') }}"
+                                    {% if filters.date %}disabled{% endif %}
+                                >
+                                    <i class="bi bi-filetype-pdf"></i>
+                                    {{ 'pdf_download'|trans }}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Results #}
+    {% if filters.month %}
+        <div id="monthly-report-results" class="row d-flex justify-content-center align-items-center">
+            <div class="col-md-8">
+                <h4 class="table-header">{{ 'monthly_lunch_report'|trans }}</h4>
+                <div class="table-container rounded overflow-auto">
+                    <table class="table rounded overflow-hidden mt-1">
+                        <thead class="table-secondary">
+                            <tr>
+                                <th>{{ 'student'|trans }}</th>
+                                <th>{{ 'school_class'|trans }}</th>
+                                <th>{{ 'total'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if monthlyLunchAttendances|length > 0 %}
+                                {% for attendance in monthlyLunchAttendances %}
+                                    <tr>
+                                        <td>{{ attendance.firstName }} {{ attendance.lastName }}</td>
+                                        <td>{{ attendance.schoolClassName }}</td>
+                                        <td>{{ attendance.attendanceCount }}</td>
+                                    </tr>
+                                {% endfor %}
+                                <tr>
+                                    <td colspan="3" class="table-warning">
+                                        {{ 'total_attendance'|trans }}:&nbsp;
+                                        <span style="font-weight:bold">
+                                            {{ totalMonthlyAttendance }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center">{{ 'no_results_found'|trans }}</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        {# Daily Snack Attendance #}
+        <div id="daily-report-results" class="row">
+            <div class="col-md-6 mb-4">
+                <h4 class="table-header">{{ 'snack'|trans }}</h4>
+                <div class="table-container rounded overflow-auto">
+                    <table class="table rounded overflow-hidden mt-1">
+                        <thead class="table-secondary">
+                            <tr>
+                                <th style="width: 60%;">{{ 'datetime'|trans }}</th>
+                                <th style="width: 20%;">{{ 'school_class'|trans }}</th>
+                                <th style="width: 20%;">{{ 'number_of_students'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set currentDate = null %}
+
+                            {% if snackAttendances.items|length > 0 %}
+                                {% for attendance in snackAttendances.items %}
+                                    {% if currentDate is not same as(attendance.dateTime|date('d.m.Y.')) %}
+                                        {% if currentDate is not null %}
+                                            <tr>
+                                                <td colspan="3" class="table-warning">
+                                                    {{ 'total_attendance'|trans }}:&nbsp;
+                                                    <span style="font-weight:bold">
+                                                        {{ macros.getStudentCount(currentDate|date('Y-m-d'), snackCountByDate) }}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        {% endif %}
+
+                                        {% set currentDate = attendance.dateTime|date('d.m.Y.') %}
+                                    {% endif %}
+
+                                    <tr>
+                                        <td>{{ attendance.dateTime|date('d.m.Y. H:i') }}</td>
+                                        <td>{{ attendance.schoolClass.name }}</td>
+                                        <td>{{ attendance.studentNumber }}</td>
+                                    </tr>
+                                {% endfor %}
+
+                                {% if currentDate is not null %}
+                                    <tr>
+                                        <td colspan="3" class="table-warning">
+                                            {{ 'total_attendance'|trans }}:&nbsp;
+                                            <span style="font-weight:bold">
+                                                {{ macros.getStudentCount(currentDate|date('Y-m-d'), snackCountByDate) }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center">{{ 'no_results_found'|trans }}</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {# Daily Lunch Attendance #}
+            <div class="col-md-6 mb-4">
+                <h4 class="table-header">{{ 'lunch'|trans }}</h4>
+                <div class="table-container rounded overflow-auto">
+                    <table class="table rounded overflow-hidden mt-1">
+                        <thead class="table-secondary">
+                            <tr>
+                                <th>{{ 'datetime'|trans }}</th>
+                                <th>{{ 'first_name_and_last_name'|trans }}</th>
+                                <th>{{ 'school_class'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set currentDate = null %}
+
+                            {% if lunchAttendances.items|length > 0 %}
+                                {% for attendance in lunchAttendances.items %}
+                                    {% if currentDate is not same as(attendance.dateTime|date('d.m.Y.')) %}
+                                        {% if currentDate is not null %}
+                                            <tr>
+                                                <td colspan="3" class="table-warning">
+                                                    {{ 'total_attendance'|trans }}:&nbsp;
+                                                    <span style="font-weight: bold;">
+                                                        {{ macros.getStudentCount(currentDate|date('Y-m-d'), lunchCountByDate) }}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        {% endif %}
+
+                                        {% set currentDate = attendance.dateTime|date('d.m.Y.') %}
+                                    {% endif %}
+
+                                    <tr>
+                                        <td>{{ attendance.dateTime|date('d.m.Y. H:i') }}</td>
+                                        <td>{{ attendance.student.firstName }} {{ attendance.student.lastName }}</td>
+                                        <td>{{ attendance.student.schoolClass.name }}</td>
+                                    </tr>
+                                {% endfor %}
+
+                                {% if currentDate is not null %}
+                                    <tr>
+                                        <td colspan="3" class="table-warning">
+                                            {{ 'total_attendance_and_teachers'|trans }}:&nbsp;
+                                            <span style="font-weight: bold;">
+                                                {{ macros.getStudentCount(currentDate|date('Y-m-d'), lunchCountByDate) }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center">{{ 'no_results_found'|trans }}</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

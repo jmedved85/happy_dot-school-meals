@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'add_new_student'|trans }}{% endblock %}
+
+{% block content %}
+    <div id="student-form-template" class="d-flex justify-content-center align-items-center">
+        <div class="col-md-8 col-lg-5">
+            {{ form_start(form, { 'attr': { 'id': 'student-form', 'class': 'card p-4 shadow-sm' } })  }}
+                <h3 class="mb-3 font-weight-normal text-center">
+                    {% if isStudentClassCategory %}
+                        {{ 'add_new_student'|trans }}
+                    {% else %}
+                        {{ 'add_new_employee'|trans }}
+                    {% endif %}
+                </h3>
+
+                {# Za prvo ime #}
+                <div class="form-floating mb-3">
+                    {{ form_widget(form.firstName, { 
+                        'attr': { 
+                            'class': 'form-control',
+                            'placeholder': form.firstName.vars.label
+                        } 
+                    }) }}
+                    {{ form_label(form.firstName) }}
+                    {{ form_errors(form.firstName) }}
+                </div>
+
+                {# Za prezime #}
+                <div class="form-floating mb-3">
+                    {{ form_widget(form.lastName, { 
+                        'attr': { 
+                            'class': 'form-control',
+                            'placeholder': form.lastName.vars.label
+                        } 
+                    }) }}
+                    {{ form_label(form.lastName) }}
+                    {{ form_errors(form.lastName) }}
+                </div>
+                {{ form_widget(form.classId) }}
+
+                <div class="row mb-1">
+                    <div class="col-md-6 mb-1">
+                        {{ form_widget(form.save_and_back, { 'attr': { 'class': 'btn btn-primary me-2' } }) }}
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        {{ form_widget(form.save_and_add, { 'attr': { 'class': 'btn btn-primary' } }) }}
+                    </div>
+                </div>
+
+                {% set classId = app.request.attributes.get('classId') %}
+
+                <a href="{{ path('app_school_class', {'id': classId }) }}" class="btn btn-secondary btn mt-2">
+                    {{ 'go_back'|trans }}
+                </a>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

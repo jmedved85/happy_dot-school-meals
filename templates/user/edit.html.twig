@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'user_edit'|trans }}{% endblock %}
+
+{% block content %}
+    <div id="user-edit-template" class="d-flex justify-content-center align-items-center">
+        <div class="col-md-6 col-lg-4">
+            {{ form_start(form, { 'attr': { 'id': 'user-edit-form', 'class': 'card p-4 shadow-sm' } }) }}
+                <h1 class="h3 mb-3 font-weight-normal text-center">{{ 'user_edit'|trans }}</h1>
+
+                {{ form_errors(form) }}
+
+                <div class="form-floating mb-3">
+                    {{ form_widget(form.firstName, { 
+                        'attr': { 
+                            'class': 'form-control',
+                            'placeholder': form.firstName.vars.label
+                        } 
+                    }) }}
+                    {{ form_label(form.firstName) }}
+                    {{ form_errors(form.firstName) }}
+                </div>
+                <div class="form-floating mb-3">
+                    {{ form_widget(form.lastName, { 
+                        'attr': { 
+                            'class': 'form-control',
+                            'placeholder': form.lastName.vars.label
+                        } 
+                    }) }}
+                    {{ form_label(form.lastName) }}
+                    {{ form_errors(form.lastName) }}
+                </div>
+                <div class="form-floating mb-3">
+                    {{ form_widget(form.email, { 
+                        'attr': { 
+                            'class': 'form-control',
+                            'placeholder': form.email.vars.label
+                        } 
+                    }) }}
+                    {{ form_label(form.email) }}
+                    {{ form_errors(form.email) }}
+                </div>
+                <div class="form-floating mb-3">
+                    {{ form_widget(form.plainPassword, { 
+                        'attr': { 
+                            'class': 'form-control',
+                            'placeholder': form.plainPassword.vars.label
+                        } 
+                    }) }}
+                    {{ form_label(form.plainPassword) }}
+                    {{ form_errors(form.plainPassword) }}
+                </div>
+                <div class="form-floating mb-3">
+                    {{ form_widget(form.roles, { 
+                        'attr': { 
+                            'class': 'form-control',
+                            'style': 'height: auto;',
+                            'placeholder': form.roles.vars.label
+                        } 
+                    }) }}
+                    {{ form_label(form.roles) }}
+                    {{ form_errors(form.roles) }}
+                </div>
+
+                <button type="submit" class="btn btn-lg btn-primary">{{ 'submit'|trans }}</button>
+                <a href="{{ path('app_user_list') }}" class="btn btn-lg btn-secondary btn mt-2">
+                    {{ 'go_back'|trans }}
+                </a>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

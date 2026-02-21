@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ schoolClass.name }}{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-center align-items-center">
+        <div class="col-md-6 col-lg-4">
+            {{ form_start(form, { 'attr': { 'class': 'card p-4 shadow-sm' } }) }}
+                <h3 class="mb-3 font-weight-normal text-center">
+                    {{ schoolClass.name }}
+                </h3>
+
+                <div class="form-floating mb-3">
+                    {{ form_widget(form.name, { 'attr': { 
+                        'class': 'form-control', 
+                        'placeholder': form.name.vars.label 
+                    } }) }}
+                    {{ form_label(form.name) }}
+                    {{ form_errors(form.name) }}
+                </div>
+
+                <button type="submit" class="btn btn-primary">{{ 'save'|trans }}</button>
+
+                <a href="{{ path('app_school_class', {'id': schoolClass.id }) }}"
+                    class="btn btn-secondary btn mt-2"
+                >
+                    {{ 'go_back'|trans }}
+                </a>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

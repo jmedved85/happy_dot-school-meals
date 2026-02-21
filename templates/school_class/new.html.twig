@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'add_new_school_class'|trans }}{% endblock %}
+
+{% block content %}
+    <div id="school-class-form-template" class="d-flex justify-content-center align-items-center">
+        <div class="col-md-8 col-lg-5">
+            {{ form_start(form, { 'attr': { 'id': 'school-class-form', 'class': 'card p-4 shadow-sm' } }) }}
+                <h3 class="mb-3 font-weight-normal text-center">{{ 'add_new_school_class'|trans }}</h3>
+
+                <div class="form-floating mb-3">
+                    {{ form_widget(form.name, { 'attr': { 
+                        'class': 'form-control', 
+                        'placeholder': form.name.vars.label 
+                    } }) }}
+                    {{ form_label(form.name) }}
+                    {{ form_errors(form.name) }}
+                </div>
+                <div class="row mb-1">
+                    <div class="col-md-6 mb-1">
+                        {{ form_widget(form.save_and_back, { 'attr': { 'class': 'btn btn-primary me-2' } }) }}
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        {{ form_widget(form.save_and_add, { 'attr': { 'class': 'btn btn-primary' } }) }}
+                    </div>
+                </div>
+
+                <a href="{{ path('app_admin') }}" class="btn btn-secondary btn mt-2">
+                    {{ 'go_back'|trans }}
+                </a>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

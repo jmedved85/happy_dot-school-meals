@@ -1,0 +1,169 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ schoolClass.name }}{% endblock %}
+
+{% block content %}
+    <div id='attendance-template'>
+        <div class="col-md-12">
+            <!-- Header section -->
+            <section class="row mb-3">
+                <div class="col-md-2 mb-3 mb-md-0">
+                    <h1 class="display-3">{{ schoolClass.name }}</h1>
+                </div>
+                <div class="col-md-10 d-flex align-items-center justify-content-md-end">
+                    <div class="row">
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <div class="col-sm-8 col-md-9 mb-2 mb-sm-0">
+                                <form action="{{ path('app_attendance', { 'id': schoolClass.id }) }}" method="get" class="row g-2">
+                                    <div class="col-6 col-md-5">
+                                        <input type="text"
+                                            id="date"
+                                            name="date"
+                                            value="{{ selectedDate }}"
+                                            class="form-control"
+                                            placeholder="{{ 'select_date'|trans }}"
+                                        >
+                                    </div>
+                                    <div class="col-6 col-md-7">
+                                        <button type="submit" id="attendance-date-submit" class="btn btn-primary gap-1">
+                                            {{ 'display'|trans }}
+                                        </button>
+                                        <button type="submit" id="attendance-date-reset" name="reset" value="1" class="btn btn-danger">
+                                            {{ 'reset'|trans }}
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="col-sm-4 col-md-3 text-md-end">
+                                <a href="{{ path('app_home') }}" class="btn btn-secondary">{{ 'go_back'|trans }}</a>
+                            </div>
+                        {% else %}
+                            <div class="col-12 text-md-end">
+                                <a href="{{ path('app_home') }}" class="btn btn-secondary">{{ 'go_back'|trans }}</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+
+            <hr>
+
+            {{ form_start(form, {'attr': {'id': 'attendance-form'}}) }}
+                {% if schoolClass.category == 'student' %}
+                    <div class="mb-3">
+                        <div class="row">
+                            <div class="col-md-5 col-lg-4">
+                                {{ form_row(form.snackCount) }}
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div>
+                    {% if schoolClass.category == 'student' %}
+                        <p>{{ 'select_students_for_lunch'|trans }}</p>
+                    {% else %}
+                        <p>{{ 'select_yourself'|trans }}</p>
+                    {% endif %}
+
+                    {% if students  is not empty %}
+                        <div class="row">
+                            <!-- Prva grupa studenata - responzivna tablica -->
+                            <div class="col-md-6 mb-md-0">
+                                <div class="table-responsive">
+                                    <table class="table table-striped rounded overflow-hidden mb-0 mt-1">
+                                        {% if schoolClass.category == 'student' %}
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col" class="attendance-table-header">
+                                                        {{ 'student'|trans }}
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                        {% endif %}
+                                        <tbody>
+                                            {% for student in studentsGroup1 %}
+                                                <tr>
+                                                    <td>
+                                                        <div class="d-flex justify-content-between align-items-center">
+                                                            {{ form_row(attribute(form, 'lunch_' ~ student.id)) }}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Druga grupa studenata - responzivna tablica -->
+                            <div class="col-md-6">
+                                <div class="table-responsive">
+                                    <table class="table table-striped rounded overflow-hidden mt-0 mt-md-1">
+                                        {% if schoolClass.category == 'student' %}
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col" class="attendance-table-header d-none d-md-table-cell">
+                                                        {{ 'student'|trans }}
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                        {% endif %}
+                                        <tbody>
+                                            {% for student in studentsGroup2 %}
+                                                <tr>
+                                                    <td>
+                                                        <div class="d-flex justify-content-between align-items-center">
+                                                            {{ form_row(attribute(form, 'lunch_' ~ student.id)) }}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="text-center">{{ 'no_students_to_display'|trans }}</div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <hr>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                    <button type="submit" class="btn btn-primary btn-lg px-4 px-md-5 py-2 w-md-auto">{{ 'submit'|trans }}</button>
+                </div>
+
+                <input type="hidden" id="student-names" value='{
+                    {% for student in students %}
+                        "{{ student.id }}": "{{ student.firstName }} {{ student.lastName }}"{% if not loop.last %},{% endif %}
+                    {% endfor %}
+                }'>
+            {{ form_end(form) }}
+        </div>
+    </div>
+
+    {# Modal dialog for confirmation dialog #}
+    <div class="modal fade" id="confirmationModal" tabindex="-1" aria-labelledby="confirmationModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="confirmationModalLabel">{{ 'confirm_your_entry'|trans }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="confirmationMessage"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'cancel'|trans }}</button>
+                    <button type="button" class="btn btn-primary" id="confirmSubmit">{{ 'submit'|trans }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

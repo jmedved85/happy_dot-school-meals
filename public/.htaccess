@@ -1,0 +1,11 @@
+# Redirect all requests to Symfony
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.*)$ index.php [QSA,L]
+
+# Set PHP version (ensure Hostinger is using PHP 8.2+)
+AddHandler application/x-httpd-php82 .php
+
+<Files "favicon.ico">
+    Header set Cache-Control "max-age=0, no-store, no-cache, must-revalidate"
+</Files>

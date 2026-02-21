@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ student.firstName }}&nbsp;{{ student.lastName }}{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-center align-items-center">
+        <div class="col-md-6 col-lg-4">
+            {{ form_start(form, { 'attr': { 'class': 'card p-4 shadow-sm' } }) }}
+                <h3 class="mb-3 font-weight-normal text-center">
+                    {{ student.firstName }}&nbsp;{{ student.lastName }}&nbsp;({{ student.schoolClass.name }})
+                </h3>
+
+                <div class="form-floating mb-3">
+                    {{ form_widget(form.firstName, { 
+                        'attr': { 
+                            'class': 'form-control',
+                            'placeholder': form.firstName.vars.label
+                        } 
+                    }) }}
+                    {{ form_label(form.firstName) }}
+                    {{ form_errors(form.firstName) }}
+                </div>
+                <div class="form-floating mb-3">
+                    {{ form_widget(form.lastName, { 
+                        'attr': { 
+                            'class': 'form-control',
+                            'placeholder': form.lastName.vars.label
+                        } 
+                    }) }}
+                    {{ form_label(form.lastName) }}
+                    {{ form_errors(form.lastName) }}
+                </div>
+                <div class="form-floating mb-3">
+                    {{ form_widget(form.schoolClass, { 
+                        'attr': { 
+                            'class': 'form-control',
+                            'placeholder': form.schoolClass.vars.label
+                        } 
+                    }) }}
+                    {{ form_label(form.schoolClass) }}
+                    {{ form_errors(form.schoolClass) }}
+                </div>
+
+                <button type="submit" class="btn btn-primary">{{ 'save'|trans }}</button>
+
+                <a href="{{ path('app_school_class', {'id': student.schoolClass.id }) }}"
+                    class="btn btn-secondary btn mt-2"
+                >
+                    {{ 'go_back'|trans }}
+                </a>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

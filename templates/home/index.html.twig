@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'app_title'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="col-lg-12">
+        <div class="d-flex justify-content-between align-items-center mx-3">
+            <h1 class="display-6">{{ 'meal_records'|trans }}</h1>
+            <img src="{{ asset('images/logo.svg') }}" alt="logo" class="img-fluid logo-s">
+        </div>
+
+        <hr>
+
+        <p class="lead text-center">{{ 'select_class'|trans }}:</p>
+
+        <div class="d-flex justify-content-center">
+            <div class="row row-cols-md-3 row-cols-lg-4 g-4">
+                {% for schoolClass in schoolClasses %}
+                    <div class="col d-flex justify-content-center">
+                        {% set isRecorded = schoolClass.lastSubmittedAt and schoolClass.lastSubmittedAt|date('Y-m-d') == "now"|date('Y-m-d') %}
+                        {% set isAdmin = is_granted('ROLE_ADMIN') %}
+                        {% set isRecordedAndIsAdmin = isRecorded and isAdmin %}
+                        {% set isSchoolClassStudentCategory = schoolClass.category == 'student' %}
+
+                        <div class="card border-primary custom-card-size {{ isRecorded and isSchoolClassStudentCategory ? 'disabled-card bg-secondary bg-gradient' : 'card-classes' }} {{ isAdmin ? 'hover-effect' : '' }}">
+                            {% if isRecordedAndIsAdmin %}
+                                <a href="{{ path('app_attendance', { 'id': schoolClass.id }) }}" class="stretched-link"></a>
+                            {% endif %}
+                            <div class="card-body d-flex justify-content-center align-items-center position-relative">
+                                <h3 class="card-title text-center">{{ schoolClass.name }}</h3>
+                                {% if isSchoolClassStudentCategory %}
+                                    {% if isRecorded and not isAdmin %}
+                                        <p class="text-center class-disabled-overlay">{{ 'class_disabled'|trans }}</p>
+                                    {% else %}
+                                        <a href="{{ path('app_attendance', { 'id': schoolClass.id }) }}"
+                                        class="stretched-link {{ isRecordedAndIsAdmin 
+                                            ? 'class-disabled-overlay text-center text-decoration-none text-reset' : '' }}">
+                                            {% if isRecordedAndIsAdmin %}{{ 'class_disabled'|trans }}{% endif %}
+                                        </a>
+                                    {% endif %}
+                                {% else %}
+                                    <a href="{{ path('app_attendance', { 'id': schoolClass.id }) }}" 
+                                        class="stretched-link"
+                                    >
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

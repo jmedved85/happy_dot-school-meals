@@ -1,0 +1,4 @@
+unique_user_validation: "There is already an account with this email"
+
+'Lozinka mora imati najmanje 8 znakova': 'Password must be at least 8 characters long'
+'Please enter a password': 'Please enter a password'

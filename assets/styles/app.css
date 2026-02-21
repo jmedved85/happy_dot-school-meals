@@ -1,0 +1,162 @@
+body {
+    background: linear-gradient(to bottom, 
+                #74D9C8 0%,
+                #8fded1 30%,
+                #aff0e5 50%,
+                #8fded1 70%,
+                #74D9C8 100%);
+    min-height: 100vh;
+}
+
+body::before {
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: 
+    radial-gradient(circle at 20% 30%, rgba(255,255,255,0.4) 0%, transparent 60%),
+    radial-gradient(circle at 70% 40%, rgba(255,255,255,0.35) 0%, transparent 65%),
+    radial-gradient(circle at 40% 70%, rgba(255,255,255,0.3) 0%, transparent 60%);
+  mix-blend-mode: overlay;
+  opacity: 0.2;
+}
+
+.logo-s {
+    width: 50px;
+    height: 50px;
+}
+
+.logo {
+    width: 100px;
+    height: 100px;
+}
+
+.form-check-input {
+    cursor: pointer;
+}
+
+.card {
+    background-color: mintcream;
+}
+
+.custom-card-size {
+    width: 20rem;
+    height: 10rem;
+}
+
+.card-classes:hover,
+.disabled-card.hover-effect:hover {
+    transform: scale(1.05);
+    transition: transform 0.2s;
+}
+
+.snack-count-input::-webkit-outer-spin-button,
+.snack-count-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.snack-count-input[type=number] {
+    -moz-appearance: textfield; /* Firefox */
+}
+
+.attendance-table-header {
+    padding-left: 80px !important;
+}
+
+.position-relative {
+    position: relative;
+}
+
+.class-disabled-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(255, 255, 255, 0.8); /* Optional: Add a background color for better visibility */
+    padding: 10px;
+    border-radius: 5px;
+    z-index: 1;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.nav-link-text-color {
+    color: lightblue;
+}
+
+.navbar-brand:hover {
+    color: rgb(255, 255, 255, 0.75) !important;
+}
+
+.navbar-brand.active {
+    color: #fff !important;
+}
+
+.logout-username-text {
+    color: orange;
+    font-weight: bold;
+}
+
+.border-color-inherit {
+    border-color: inherit;
+}
+
+select.form-control:hover {
+    cursor: pointer;
+}
+
+.table-header {
+    font-weight: 400;
+    margin-bottom: 0;
+    color: #fff;
+    background-color: #212529; /* Bootstrap dark color */
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+}
+
+.table-container {
+    border-radius: 0.25rem;
+    overflow: auto;
+    max-height: 60vh; /* 60% viewport height */
+    position: relative;
+}
+
+/* Tablets */
+@media (max-width: 768px) {
+    .table-container {
+        max-height: 55vh;
+    }
+}
+
+/* Mobile devices */
+@media (max-width: 576px) {
+    .table-container {
+        max-height: 50vh;
+    }
+}
+
+.table-container table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table-container thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.table-container::-webkit-scrollbar {
+    width: 18px;
+}
+
+.table-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 0.25rem;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 0.25rem;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}

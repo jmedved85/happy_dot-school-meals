@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'admin_dashboard'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="col-md-12">
+        <div class="row d-flex align-items-center">
+            <div class="col-md-8 mb-md-0">
+                <h1 class="display-6">
+                    <span class="d-none d-lg-inline">{{ 'welcome_admin_dashboard'|trans }}</span>
+                    <span class="d-inline d-lg-none">{{ 'admin_dashboard'|trans }}</span>
+                </h1>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="{{ path('app_school_class_new') }}"
+                    class="btn btn-primary"
+                    data-bs-toggle="tooltip"
+                    data-bs-title="{{ 'add_new_school_class'|trans }}"
+                >
+                    <i class="bi bi-plus-circle me-1"></i>
+                    {{ 'new_school_class'|trans }}
+                </a>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="d-flex justify-content-center">
+            <div class="row row-cols-md-3 row-cols-lg-4 g-4">
+                {% for schoolClass in schoolClasses %}
+                    <div class="col d-flex justify-content-center">
+                        <div class="card border-primary custom-card-size card-classes">
+                            <div class="card-body text-center d-flex flex-column justify-content-center">
+                                <h3 class="card-title">{{ schoolClass.name }}</h3>
+                                <h6 class="card-subtitle mb-2 text-muted">
+                                    {% if schoolClass.category == 'student' %}
+                                        {{ 'number_of_students'|trans }}:
+                                    {% else %}
+                                        {{ 'number'|trans }}:
+                                    {% endif %}
+
+                                    &nbsp;<b>{{ schoolClass.getStudentCount() }}</b>
+                                </h6>
+                                <a href="{{ path('app_school_class', { 'id': schoolClass.id }) }}" class="stretched-link"></a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

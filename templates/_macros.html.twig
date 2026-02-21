@@ -1,0 +1,7 @@
+{% macro getStudentCount(date, snackCountByDate) %}
+    {% for count in snackCountByDate %}
+        {% if count.date == date %}
+            {{ count.studentCount }}
+        {% endif %}
+    {% endfor %}
+{% endmacro %}

@@ -1,0 +1,80 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ isEdit ? 'user_edit'|trans : 'register_title'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
+                {{ form_start(registrationForm, { 'attr': { 'id': 'register-form', 'class': 'card p-3 p-md-4 shadow-sm' } }) }}
+                    <h3 class="mb-3 font-weight-normal text-center">
+                        {{ isEdit ? 'user_edit'|trans : 'register_user'|trans }}
+                    </h3>
+
+                    {{ form_errors(registrationForm) }}
+
+                    <div class="form-floating mb-3">
+                        {{ form_widget(registrationForm.firstName, { 
+                            'attr': { 
+                                'class': 'form-control',
+                                'placeholder': registrationForm.firstName.vars.label
+                            } 
+                        }) }}
+                        {{ form_label(registrationForm.firstName) }}
+                        {{ form_errors(registrationForm.firstName) }}
+                    </div>
+                    <div class="form-floating mb-3">
+                        {{ form_widget(registrationForm.lastName, { 
+                            'attr': { 
+                                'class': 'form-control',
+                                'placeholder': registrationForm.lastName.vars.label
+                            } 
+                        }) }}
+                        {{ form_label(registrationForm.lastName) }}
+                        {{ form_errors(registrationForm.lastName) }}
+                    </div>
+                    <div class="form-floating mb-3">
+                        {{ form_widget(registrationForm.email, { 
+                            'attr': { 
+                                'class': 'form-control',
+                                'placeholder': registrationForm.email.vars.label
+                            } 
+                        }) }}
+                        {{ form_label(registrationForm.email) }}
+                        {{ form_errors(registrationForm.email) }}
+                    </div>
+                    <div class="form-floating mb-3">
+                        {{ form_widget(registrationForm.plainPassword, { 
+                            'attr': { 
+                                'class': 'form-control',
+                                'placeholder': registrationForm.plainPassword.vars.label
+                            } 
+                        }) }}
+                        {{ form_label(registrationForm.plainPassword) }}
+                        {{ form_errors(registrationForm.plainPassword) }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form_label(registrationForm.roles, null, {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(registrationForm.roles, { 
+                            'attr': { 
+                                'class': 'form-select',
+                                'style': 'height: auto;'
+                            } 
+                        }) }}
+                        {{ form_errors(registrationForm.roles) }}
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex mt-4">
+                        <button type="submit" class="btn btn-primary w-100 w-md-auto">
+                            {{ isEdit ? 'save'|trans : 'register'|trans }}
+                        </button>
+                        <a href="{{ path('app_user_list') }}" class="btn btn-secondary w-100 w-md-auto mt-md-0">
+                            {{ 'go_back'|trans }}
+                        </a>
+                    </div>
+                {{ form_end(registrationForm) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}
