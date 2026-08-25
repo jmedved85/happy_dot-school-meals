@@ -1,4 +1,4 @@
-FROM php:8.4-fpm-alpine
+FROM php:8.4-fpm-bookworm
 
 # Install Composer in the PHP image so dependency management works inside the container.
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
@@ -6,33 +6,34 @@ COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 # Useful PHP extension installer image, copy binary into your container
 COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
 
-# Install dependencies
-RUN apk add --no-cache \
+# Install runtime and development utilities.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
         acl \
         bash \
-        fcgi \
+        ca-certificates \
+        curl \
+        libfcgi-bin \
         file \
+        fontconfig \
+        fonts-dejavu \
         gettext \
         git \
-        libstdc++ \
-        libx11 \
-        libxrender \
-        libxext \
+        libgmp10 \
+        libjpeg62-turbo \
+        libpng16-16 \
         libssl3 \
-        ca-certificates \
-        fontconfig \
-        freetype \
-        ttf-dejavu \
-        wget \
-        tar \
-        gmp \
-        libjpeg-turbo \
-        libpng \
-        zlib \
+        libstdc++6 \
+        libx11-6 \
+        libxext6 \
+        libxrender1 \
         nano \
         sudo \
-        curl \
-        shadow
+        tar \
+        wget \
+        wkhtmltopdf \
+        zlib1g \
+    && rm -rf /var/lib/apt/lists/*
 
 # Install PHP extensions
 RUN set -eux; \
@@ -57,9 +58,6 @@ RUN set -eux; \
 
 # Copy custom php.ini
 COPY ./docker/php/php.ini /usr/local/etc/php/php.ini
-
-# Copy wkhtmltopdf binaries from the wkhtmltopdf image
-COPY --from=surnet/alpine-wkhtmltopdf:3.20.3-0.12.6-full /bin/wkhtmltopdf /usr/local/bin/wkhtmltopdf
 
 # Set www-data UID/GID to match host user
 ARG USER_ID=1000
