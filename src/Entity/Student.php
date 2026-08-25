@@ -16,16 +16,16 @@ class Student
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $firstName = null;
+    private string $firstName = '';
 
     #[ORM\Column(length: 255)]
-    private ?string $lastName = null;
+    private string $lastName = '';
 
     #[ORM\ManyToOne(inversedBy: 'students')]
     private ?SchoolClass $schoolClass = null;
 
     #[ORM\Column]
-    private ?bool $active = null;
+    private bool $active = true;
 
     /**
      * @var Collection<int, LunchAttendance>

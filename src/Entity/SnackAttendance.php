@@ -16,11 +16,11 @@ class SnackAttendance
     private ?int $id = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
-    private ?\DateTimeInterface $dateTime = null;
+    private \DateTimeInterface $dateTime;
 
     #[ORM\Column]
     #[Assert\NotBlank]
-    private ?int $studentNumber = null;
+    private int $studentNumber = 0;
 
     #[ORM\ManyToOne(inversedBy: 'snackAttendances')]
     private ?SchoolClass $schoolClass = null;
@@ -71,7 +71,7 @@ class SnackAttendance
 
     public function getDate(): ?\DateTimeInterface
     {
-        return $this->dateTime ? \DateTime::createFromFormat('Y-m-d', $this->dateTime->format('Y-m-d')) : null;
+        return \DateTime::createFromFormat('Y-m-d', $this->dateTime->format('Y-m-d'));
     }
 
     public function isArchived(): ?bool

@@ -1,5 +1,8 @@
 FROM php:8.4-fpm-alpine
 
+# Install Composer in the PHP image so dependency management works inside the container.
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+
 # Useful PHP extension installer image, copy binary into your container
 COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
 

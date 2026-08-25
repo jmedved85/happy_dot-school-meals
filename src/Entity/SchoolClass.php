@@ -17,10 +17,10 @@ class SchoolClass
     private ?int $id = null;
 
     #[ORM\Column(length: 64)]
-    private ?string $name = null;
+    private string $name = '';
 
     #[ORM\Column(length: 64)]
-    private ?string $category = null;
+    private string $category = '';
 
     /**
      * @var Collection<int, Student>

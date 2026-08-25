@@ -32,34 +32,52 @@ It allows administrators to manage student attendance for snacks and lunches.
     docker compose up -d --build
     ```
 
-2. Create a `.env.local` file and configure your database connection:
+2. Install dependencies:
+
+    ```bash
+    docker compose exec php composer install
+    ```
+
+3. Create a `.env.local` file and configure your database connection:
 
     ```dotenv
-    DATABASE_URL=mysql://root:pass1234@mysql-happy_dot-school-meals:3306/happy_dot-school-meals_dev
+    DATABASE_URL=mysql://root:pass1234@mariadb:3306/happy_dot-school-meals_dev
     APP_ENV=dev
     APP_DEBUG=true
     ```
 
-3. Create the database and run migrations:
+4. Create the database and run migrations:
 
     ```bash
     docker compose exec php php bin/console doctrine:database:create
     docker compose exec php php bin/console doctrine:migrations:migrate
     ```
 
-4. Load fixtures (if applicable):
+5. Load fixtures:
 
     ```bash
     docker compose exec php php bin/console doctrine:fixtures:load
     ```
 
-5. Start the Symfony server:
+6. Install importmap:
+
+    ```bash
+    docker compose exec php php bin/console importmap:install
+    ```
+
+7. Run quality assurance checks:
+
+    ```bash
+    sh qa.sh
+    ```
+
+8. Start the Symfony server:
 
     ```bash
     sh up.sh
     ```
 
-6. Open your browser and navigate to `http://localhost:8090`.
+9. Open your browser and navigate to `http://localhost:8080`.
 
 ## Production Use
 

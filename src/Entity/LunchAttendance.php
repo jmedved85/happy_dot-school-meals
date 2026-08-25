@@ -15,7 +15,7 @@ class LunchAttendance
     private ?int $id = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
-    private ?\DateTimeInterface $dateTime = null;
+    private \DateTimeInterface $dateTime;
 
     #[ORM\ManyToOne(inversedBy: 'lunchAttendances')]
     private ?Student $student = null;
