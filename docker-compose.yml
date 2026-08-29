@@ -53,6 +53,26 @@ services:
     depends_on:
       - php
 
+  # phpMyAdmin
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin-happy_dot-school-meals
+    restart: unless-stopped
+    ports:
+      - "8090:80"
+    environment:
+      PMA_HOST: mariadb-happy_dot-school-meals
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: pass1234
+      UPLOAD_LIMIT: 512M
+      MEMORY_LIMIT: 512M
+      MAX_EXECUTION_TIME: 600
+    volumes:
+      - ./docker/phpmyadmin/config.user.inc.php:/etc/phpmyadmin/config.user.inc.php:ro
+    depends_on:
+      - mariadb
+
   # mailpit - mail testing service
   # mailpit:
   #   image: axllent/mailpit
